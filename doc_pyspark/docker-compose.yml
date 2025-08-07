@@ -1,35 +1,36 @@
-version: '3.8'
+version: '3'
 
 services:
   spark-master:
     image: bitnami/spark:latest
     container_name: spark-master
+    ports:
+      - "8080:8080"
+      - "7077:7077"
     environment:
       - SPARK_MODE=master
-    ports:
-      - "8070:8080"  # Spark Master UI
-      - "7077:7077"  # Spark Master port
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
     volumes:
-      #- ./data:/data  # Volume para dados compartilhados
-      - type: bind
-        source: /mnt/sdb_04/doc_file
-        target: /mnt
+      - ./data:/data
 
   spark-worker:
     image: bitnami/spark:latest
-    container_name: spark-worker
+    depends_on:
+      - spark-master
     environment:
       - SPARK_MODE=worker
       - SPARK_MASTER_URL=spark://spark-master:7077
-        SPARK_WORKER_CORES: 1
-        SPARK_WORKER_MEMORY: 2g
-
-    depends_on:
-      - spark-master
-    ports:
-      - "8071:8081"  # Spark Worker UI
+      - SPARK_WORKER_MEMORY=1G
+      - SPARK_WORKER_CORES=1
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
     volumes:
-      #- ./data:/data  # Volume para dados compartilhados
-      - type: bind
-        source: /mnt/sdb_04/doc_file
-        target: /mnt
+      - ./data:/data
+    # Para adicionar mais workers, basta descomentar as linhas abaixo
+    # deploy:
+    #   replicas: 2
